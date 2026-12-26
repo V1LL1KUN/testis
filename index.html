@@ -12,29 +12,307 @@
         }
 
         body {
-            background-color: #000;
+            background-color: #000000;
             height: 100vh;
+            overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
             font-family: 'Arial Black', Arial, sans-serif;
+            position: relative;
         }
 
+        /* Канвас для снежинок */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Центральный контент */
+        .content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        /* Заголовок БЕЗ неона */
         .title {
-            font-size: 120px;
+            font-size: 140px;
             font-weight: 900;
             color: #fff;
-            letter-spacing: 5px;
+            letter-spacing: 8px;
         }
 
         .z-letter {
             color: #ff0000;
         }
+
+        /* Анимированный круг загрузки */
+        .loader {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            animation: spin 2s linear infinite;
+        }
+
+        .loader svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .loader circle {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+
+        .loader .track {
+            stroke: rgba(255, 255, 255, 0.15);
+        }
+
+        .loader .progress {
+            stroke: #ff0000;
+            stroke-dasharray: 220;
+            stroke-dashoffset: 165;
+            filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8));
+            animation: dash 1.5s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes dash {
+            0% {
+                stroke-dashoffset: 220;
+            }
+            50% {
+                stroke-dashoffset: 55;
+            }
+            100% {
+                stroke-dashoffset: 220;
+            }
+        }
+
+        /* Белый неон на "С наступающим" */
+        .greeting {
+            font-size: 42px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-shadow:
+                0 0 5px #ffffff,
+                0 0 10px #ffffff,
+                0 0 20px #ffffff,
+                0 0 40px #ffffff,
+                0 0 80px #ffffff,
+                0 0 90px #ffffff,
+                0 0 100px #ffffff,
+                0 0 120px #ffffff;
+            animation: neonFlicker 3s ease-in-out infinite;
+        }
+
+        @keyframes neonFlicker {
+            0%, 100% {
+                opacity: 1;
+                text-shadow:
+                    0 0 5px #ffffff,
+                    0 0 10px #ffffff,
+                    0 0 20px #ffffff,
+                    0 0 40px #ffffff,
+                    0 0 80px #ffffff,
+                    0 0 90px #ffffff,
+                    0 0 100px #ffffff,
+                    0 0 120px #ffffff;
+            }
+            50% {
+                opacity: 0.95;
+                text-shadow:
+                    0 0 3px #ffffff,
+                    0 0 8px #ffffff,
+                    0 0 15px #ffffff,
+                    0 0 30px #ffffff,
+                    0 0 60px #ffffff,
+                    0 0 70px #ffffff,
+                    0 0 80px #ffffff,
+                    0 0 100px #ffffff;
+            }
+        }
+
+        /* Холмики снега снизу */
+        .snow-ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .snow-layer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: #ffffff;
+        }
+
+        .snow-layer-1 {
+            height: 80px;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            background: linear-gradient(to top, #ffffff 0%, #e8f0ff 100%);
+            box-shadow: 0 -5px 30px rgba(255, 255, 255, 0.3);
+            transform: scaleX(1.2);
+        }
+
+        .snow-layer-2 {
+            height: 50px;
+            left: -10%;
+            width: 50%;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            background: linear-gradient(to top, #ffffff 0%, #d0e0ff 100%);
+            opacity: 0.9;
+        }
+
+        .snow-layer-3 {
+            height: 60px;
+            right: -10%;
+            width: 55%;
+            left: auto;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            background: linear-gradient(to top, #ffffff 0%, #d0e0ff 100%);
+            opacity: 0.9;
+        }
+
+        .snow-layer-4 {
+            height: 35px;
+            left: 25%;
+            width: 40%;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            background: linear-gradient(to top, #ffffff 0%, #c0d5ff 100%);
+            opacity: 0.85;
+        }
     </style>
 </head>
 <body>
-    <div class="title">
-        <span class="z-letter">Z</span>-BOX
+    <!-- Канвас для снежинок -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Холмики снега -->
+    <div class="snow-ground">
+        <div class="snow-layer snow-layer-1"></div>
+        <div class="snow-layer snow-layer-2"></div>
+        <div class="snow-layer snow-layer-3"></div>
+        <div class="snow-layer snow-layer-4"></div>
     </div>
+
+    <!-- Центральный контент -->
+    <div class="content">
+        <div class="title">
+            <span class="z-letter">Z</span>-BOX
+        </div>
+        
+        <div class="loader">
+            <svg viewBox="0 0 80 80">
+                <circle class="track" cx="40" cy="40" r="35"></circle>
+                <circle class="progress" cx="40" cy="40" r="35"></circle>
+            </svg>
+        </div>
+
+        <div class="greeting">С наступающим :)</div>
+    </div>
+
+    <script>
+        // Снежинки на canvas
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Snowflake {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -10;
+                this.radius = Math.random() * 2.5 + 0.8;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.wind = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.6 + 0.4;
+                this.glow = Math.random() > 0.7;
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += this.wind + Math.sin(this.y * 0.01) * 0.3;
+
+                if (this.y > canvas.height) {
+                    this.reset();
+                }
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+            }
+
+            draw() {
+                if (this.glow) {
+                    const gradient = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, this.radius * 4
+                    );
+                    gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity})`);
+                    gradient.addColorStop(0.3, `rgba(200, 220, 255, ${this.opacity * 0.6})`);
+                    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius * 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const snowflakes = [];
+        const snowflakeCount = 150;
+
+        for (let i = 0; i < snowflakeCount; i++) {
+            snowflakes.push(new Snowflake());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (const flake of snowflakes) {
+                flake.update();
+                flake.draw();
+            }
+            
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
 </body>
 </html>
